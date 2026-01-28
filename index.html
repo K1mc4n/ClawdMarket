@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClawdMarket - Prediction Market</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+        }
+
+        .brand-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #ff6b6b;
+        }
+
+        .connect-wallet {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .connect-wallet:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .hero {
+            max-width: 1400px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #b8b8b8;
+            margin-bottom: 2rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ff6b6b;
+        }
+
+        .stat-label {
+            color: #b8b8b8;
+            margin-top: 0.5rem;
+        }
+
+        .markets-container {
+            max-width: 1400px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem;
+            border-radius: 10px;
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: #b8b8b8;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-tab.active {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+        }
+
+        .markets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .market-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .market-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff6b6b;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.2);
+        }
+
+        .market-category {
+            display: inline-block;
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .market-question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .market-options {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .option {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: #ff6b6b;
+        }
+
+        .option-label {
+            font-size: 0.9rem;
+            color: #b8b8b8;
+            margin-bottom: 0.5rem;
+        }
+
+        .option-percentage {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ff6b6b;
+        }
+
+        .market-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .market-volume {
+            color: #b8b8b8;
+            font-size: 0.9rem;
+        }
+
+        .volume-amount {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .market-deadline {
+            color: #b8b8b8;
+            font-size: 0.85rem;
+        }
+
+        .create-market-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .create-market-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.5);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .lobster-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 2rem;
+            }
+
+            .markets-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav-container">
+            <div class="logo-container">
+                <svg class="logo lobster-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Lobster Body -->
+                    <ellipse cx="50" cy="50" rx="25" ry="18" fill="#ff6b6b"/>
+                    
+                    <!-- Lobster Head -->
+                    <ellipse cx="30" cy="45" rx="12" ry="10" fill="#ee5a6f"/>
+                    
+                    <!-- Eyes -->
+                    <circle cx="27" cy="42" r="2" fill="#0a0e27"/>
+                    <circle cx="33" cy="42" r="2" fill="#0a0e27"/>
+                    
+                    <!-- Antennae -->
+                    <path d="M 25 38 Q 20 30 18 25" stroke="#ff6b6b" stroke-width="2" fill="none"/>
+                    <path d="M 35 38 Q 40 30 42 25" stroke="#ff6b6b" stroke-width="2" fill="none"/>
+                    
+                    <!-- Left Claw -->
+                    <path d="M 22 48 Q 10 48 8 50 L 5 48 L 8 45 Q 10 47 22 45 Z" fill="#ff6b6b"/>
+                    
+                    <!-- Right Claw -->
+                    <path d="M 38 48 Q 50 48 52 50 L 55 48 L 52 45 Q 50 47 38 45 Z" fill="#ff6b6b"/>
+                    
+                    <!-- Tail segments -->
+                    <ellipse cx="65" cy="52" rx="8" ry="6" fill="#ff6b6b" opacity="0.9"/>
+                    <ellipse cx="75" cy="54" rx="6" ry="5" fill="#ff6b6b" opacity="0.8"/>
+                    <ellipse cx="83" cy="56" rx="5" ry="4" fill="#ff6b6b" opacity="0.7"/>
+                    
+                    <!-- Tail fan -->
+                    <path d="M 85 54 Q 92 50 95 52 Q 92 56 85 58 Z" fill="#ff6b6b" opacity="0.6"/>
+                    <path d="M 85 56 Q 92 58 94 62 Q 90 63 85 60 Z" fill="#ff6b6b" opacity="0.6"/>
+                    
+                    <!-- Legs -->
+                    <line x1="45" y1="58" x2="45" y2="68" stroke="#ff6b6b" stroke-width="2"/>
+                    <line x1="50" y1="60" x2="50" y2="70" stroke="#ff6b6b" stroke-width="2"/>
+                    <line x1="55" y1="60" x2="55" y2="70" stroke="#ff6b6b" stroke-width="2"/>
+                    <line x1="60" y1="58" x2="60" y2="68" stroke="#ff6b6b" stroke-width="2"/>
+                </svg>
+                <span class="brand-name">ClawdMarket</span>
+            </div>
+            <div class="nav-links">
+                <a href="#markets">Markets</a>
+                <a href="#portfolio">Portfolio</a>
+                <a href="#about">About</a>
+                <button class="connect-wallet">Connect Wallet</button>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Predict the Future, Earn Rewards</h1>
+        <p>Trade on outcomes of real-world events with the power of prediction markets</p>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">$24.8M</div>
+                <div class="stat-label">Total Volume</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">2,456</div>
+                <div class="stat-label">Active Markets</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">127K+</div>
+                <div class="stat-label">Traders</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="markets-container" id="markets">
+        <div class="section-header">
+            <h2 class="section-title">🔥 Trending Markets</h2>
+            <div class="filter-tabs">
+                <button class="filter-tab active">All</button>
+                <button class="filter-tab">Politics</button>
+                <button class="filter-tab">Sports</button>
+                <button class="filter-tab">Crypto</button>
+                <button class="filter-tab">Entertainment</button>
+            </div>
+        </div>
+
+        <div class="markets-grid">
+            <!-- Market Card 1 -->
+            <div class="market-card">
+                <span class="market-category">🏀 SPORTS</span>
+                <h3 class="market-question">Will the Lakers win the NBA Championship 2026?</h3>
+                <div class="market-options">
+                    <div class="option">
+                        <div class="option-label">Yes</div>
+                        <div class="option-percentage">23%</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">No</div>
+                        <div class="option-percentage">77%</div>
+                    </div>
+                </div>
+                <div class="market-footer">
+                    <div class="market-volume">
+                        Volume: <span class="volume-amount">$534K</span>
+                    </div>
+                    <div class="market-deadline">⏰ Ends Jun 20, 2026</div>
+                </div>
+            </div>
+
+            <!-- Market Card 2 -->
+            <div class="market-card">
+                <span class="market-category">💰 CRYPTO</span>
+                <h3 class="market-question">Will Bitcoin reach $150K in 2026?</h3>
+                <div class="market-options">
+                    <div class="option">
+                        <div class="option-label">Yes</div>
+                        <div class="option-percentage">58%</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">No</div>
+                        <div class="option-percentage">42%</div>
+                    </div>
+                </div>
+                <div class="market-footer">
+                    <div class="market-volume">
+                        Volume: <span class="volume-amount">$1.2M</span>
+                    </div>
+                    <div class="market-deadline">⏰ Ends Dec 31, 2026</div>
+                </div>
+            </div>
+
+            <!-- Market Card 3 -->
+            <div class="market-card">
+                <span class="market-category">🎬 ENTERTAINMENT</span>
+                <h3 class="market-question">Will Avatar 3 gross over $2 billion worldwide in 2026?</h3>
+                <div class="market-options">
+                    <div class="option">
+                        <div class="option-label">Yes</div>
+                        <div class="option-percentage">71%</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">No</div>
+                        <div class="option-percentage">29%</div>
+                    </div>
+                </div>
+                <div class="market-footer">
+                    <div class="market-volume">
+                        Volume: <span class="volume-amount">$389K</span>
+                    </div>
+                    <div class="market-deadline">⏰ Ends Dec 31, 2026</div>
+                </div>
+            </div>
+
+            <!-- Market Card 4 -->
+            <div class="market-card">
+                <span class="market-category">🏛️ POLITICS</span>
+                <h3 class="market-question">Will the US have a recession in 2026?</h3>
+                <div class="market-options">
+                    <div class="option">
+                        <div class="option-label">Yes</div>
+                        <div class="option-percentage">34%</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">No</div>
+                        <div class="option-percentage">66%</div>
+                    </div>
+                </div>
+                <div class="market-footer">
+                    <div class="market-volume">
+                        Volume: <span class="volume-amount">$867K</span>
+                    </div>
+                    <div class="market-deadline">⏰ Ends Dec 31, 2026</div>
+                </div>
+            </div>
+
+            <!-- Market Card 5 -->
+            <div class="market-card">
+                <span class="market-category">🚀 TECHNOLOGY</span>
+                <h3 class="market-question">Will Apple release AR glasses in 2026?</h3>
+                <div class="market-options">
+                    <div class="option">
+                        <div class="option-label">Yes</div>
+                        <div class="option-percentage">42%</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">No</div>
+                        <div class="option-percentage">58%</div>
+                    </div>
+                </div>
+                <div class="market-footer">
+                    <div class="market-volume">
+                        Volume: <span class="volume-amount">$712K</span>
+                    </div>
+                    <div class="market-deadline">⏰ Ends Dec 31, 2026</div>
+                </div>
+            </div>
+
+            <!-- Market Card 6 -->
+            <div class="market-card">
+                <span class="market-category">⚽ SPORTS</span>
+                <h3 class="market-question">Will Messi play in the 2026 World Cup?</h3>
+                <div class="market-options">
+                    <div class="option">
+                        <div class="option-label">Yes</div>
+                        <div class="option-percentage">67%</div>
+                    </div>
+                    <div class="option">
+                        <div class="option-label">No</div>
+                        <div class="option-percentage">33%</div>
+                    </div>
+                </div>
+                <div class="market-footer">
+                    <div class="market-volume">
+                        Volume: <span class="volume-amount">$945K</span>
+                    </div>
+                    <div class="market-deadline">⏰ Ends Jun 1, 2026</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <button class="create-market-btn">
+        <span>➕</span>
+        <span>Create Market</span>
+    </button>
+
+    <script>
+        // Filter tabs functionality
+        const filterTabs = document.querySelectorAll('.filter-tab');
+        filterTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                filterTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // Connect wallet button
+        const connectWalletBtn = document.querySelector('.connect-wallet');
+        connectWalletBtn.addEventListener('click', () => {
+            alert('Wallet connection feature coming soon! 🦞');
+        });
+
+        // Create market button
+        const createMarketBtn = document.querySelector('.create-market-btn');
+        createMarketBtn.addEventListener('click', () => {
+            alert('Market creation feature coming soon! 🦞');
+        });
+
+        // Market card click
+        const marketCards = document.querySelectorAll('.market-card');
+        marketCards.forEach(card => {
+            card.addEventListener('click', () => {
+                alert('Market detail page coming soon! 🦞');
+            });
+        });
+
+        // Add some interactivity to options
+        const options = document.querySelectorAll('.option');
+        options.forEach(option => {
+            option.addEventListener('click', (e) => {
+                e.stopPropagation();
+                alert('Trading feature coming soon! 🦞');
+            });
+        });
+    </script>
+</body>
+</html>
